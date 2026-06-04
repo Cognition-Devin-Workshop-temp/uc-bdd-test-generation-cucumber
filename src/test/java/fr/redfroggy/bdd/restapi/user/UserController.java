@@ -11,9 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import wiremock.org.apache.commons.lang3.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,13 +32,49 @@ public final class UserController {
     public static List<UserDTO> users = new ArrayList<>();
 
     @GetMapping("/users")
-    public List<UserDTO> getAll(@RequestParam(value = "name", required = false) String name) {
+    public ResponseEntity<List<UserDTO>> getAll(
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "page", required = false, defaultValue = "0") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "20") int size,
+            @RequestParam(value = "sort", required = false, defaultValue = "id") String sort,
+            @RequestParam(value = "direction", required = false, defaultValue = "asc") String direction) {
+
+        List<UserDTO> result = new ArrayList<>(users);
+
         if (StringUtils.isNotBlank(name)) {
-            return users.stream().filter(u -> u.getFirstName().toLowerCase().contains(name.toLowerCase())
+            result = result.stream().filter(u -> u.getFirstName().toLowerCase().contains(name.toLowerCase())
                     || u.getLastName().toLowerCase().contains(name.toLowerCase()))
                     .collect(Collectors.toList());
         }
-        return users;
+
+        Comparator<UserDTO> comparator;
+        switch (sort) {
+            case "firstName":
+                comparator = Comparator.comparing(UserDTO::getFirstName, String.CASE_INSENSITIVE_ORDER);
+                break;
+            case "lastName":
+                comparator = Comparator.comparing(UserDTO::getLastName, String.CASE_INSENSITIVE_ORDER);
+                break;
+            case "age":
+                comparator = Comparator.comparingInt(UserDTO::getAge);
+                break;
+            default:
+                comparator = Comparator.comparing(UserDTO::getId);
+                break;
+        }
+
+        if ("desc".equalsIgnoreCase(direction)) {
+            comparator = comparator.reversed();
+        }
+
+        result.sort(comparator);
+
+        int fromIndex = page * size;
+        if (fromIndex >= result.size()) {
+            return ResponseEntity.ok(new ArrayList<>());
+        }
+        int toIndex = Math.min(fromIndex + size, result.size());
+        return ResponseEntity.ok(result.subList(fromIndex, toIndex));
     }
 
     @GetMapping("/users/{id}")
@@ -64,7 +102,7 @@ public final class UserController {
     }
 
     @PostMapping(value = "/users")
-    public ResponseEntity<UserDTO> addUser(@RequestBody  UserDTO user) {
+    public ResponseEntity<UserDTO> addUser(@Valid @RequestBody UserDTO user) {
 
         UserDTO currentUser = users.stream().filter(u -> u.getId()
                 .equals(user.getId())).findFirst()
@@ -74,9 +112,7 @@ public final class UserController {
             return ResponseEntity.status(201)
                     .body(user);
         }
-        return ResponseEntity.
-                badRequest()
-                .build();
+        return ResponseEntity.status(409).build();
 
     }
 
@@ -109,7 +145,7 @@ public final class UserController {
     }
 
     @PutMapping(value = "/users/{id}")
-    public ResponseEntity<UserDTO> updateUser(@RequestBody  UserDTO user, @PathVariable String id) {
+    public ResponseEntity<UserDTO> updateUser(@Valid @RequestBody UserDTO user, @PathVariable String id) {
 
         UserDTO currentUser = users.stream().filter(u -> u.getId()
                 .equals(id)).findFirst()
@@ -131,7 +167,7 @@ public final class UserController {
     }
 
     @PatchMapping(value = "/users/{id}")
-    public ResponseEntity<UserDTO> patchUser(@RequestBody  PartialUserDTO user, @PathVariable String id) {
+    public ResponseEntity<UserDTO> patchUser(@RequestBody PartialUserDTO user, @PathVariable String id) {
 
         UserDTO currentUser = users.stream().filter(u -> u.getId()
                 .equals(id)).findFirst()

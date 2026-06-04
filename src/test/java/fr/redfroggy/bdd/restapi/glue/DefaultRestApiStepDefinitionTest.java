@@ -1,8 +1,10 @@
 package fr.redfroggy.bdd.restapi.glue;
 
 import fr.redfroggy.bdd.restapi.authentication.BddRestTemplateAuthentication;
+import fr.redfroggy.bdd.restapi.order.OrderController;
 import fr.redfroggy.bdd.restapi.user.UserController;
 import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -31,6 +33,21 @@ public class DefaultRestApiStepDefinitionTest implements BddRestTemplateAuthenti
     @After("@import")
     public void afterImport() {
         UserController.users.clear();
+    }
+
+    @Before("@pagination-setup")
+    public void beforePagination() {
+        UserController.users.clear();
+    }
+
+    @After("@user-edge-cases-cleanup")
+    public void afterUserEdgeCases() {
+        UserController.users.clear();
+    }
+
+    @After("@orders-cleanup")
+    public void afterOrders() {
+        OrderController.orders.clear();
     }
 
 }
