@@ -1,0 +1,4 @@
+id;Claimant name;Policy number;Claim type;Amount;Date of loss;Status
+CLM-3001;Alice Brown;POL-7001;property;25000.0;2025-09-15;submitted
+CLM-3002;Bob Green;POL-7002;auto;8500.0;2025-10-01;submitted
+CLM-3003;Carol White;POL-7003;medical;3200.0;2025-10-20;submitted

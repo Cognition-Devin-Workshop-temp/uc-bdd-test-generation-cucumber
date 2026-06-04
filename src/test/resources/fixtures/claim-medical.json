@@ -1,0 +1,10 @@
+{
+  "id": "CLM-1003",
+  "claimantName": "Bruce Banner",
+  "policyNumber": "POL-5003",
+  "claimType": "medical",
+  "amount": 12000.00,
+  "dateOfLoss": "2025-11-10",
+  "status": "submitted",
+  "description": "Lab treatment after radiation exposure"
+}
