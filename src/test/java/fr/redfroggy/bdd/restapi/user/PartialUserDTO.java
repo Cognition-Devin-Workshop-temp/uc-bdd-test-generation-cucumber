@@ -1,7 +1,11 @@
 package fr.redfroggy.bdd.restapi.user;
 
+import javax.validation.constraints.*;
+
 public class PartialUserDTO {
 
+    @NotBlank
+    @Size(max = 100)
     private String lastName;
 
     public String getLastName() {
