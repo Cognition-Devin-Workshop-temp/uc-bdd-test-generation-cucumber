@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Dashboard - Bug Logging System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .navbar { background: #2c3e50; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 20px; }
+        .navbar .user-info { display: flex; align-items: center; gap: 15px; }
+        .navbar .user-info span { font-size: 14px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #4a90d9; color: white; }
+        .btn-primary:hover { background: #357abd; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .success-msg { background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th { background: #34495e; color: white; padding: 12px 15px; text-align: left; }
+        td { padding: 12px 15px; border-bottom: 1px solid #eee; }
+        tr:hover { background: #f8f9fa; }
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: white; }
+        .status-NEW { background: #3498db; }
+        .status-ASSIGNED { background: #9b59b6; }
+        .status-IN_PROGRESS { background: #f39c12; }
+        .status-FIXED { background: #27ae60; }
+        .status-VERIFIED { background: #2ecc71; }
+        .status-CLOSED { background: #95a5a6; }
+        .status-REOPENED { background: #e74c3c; }
+        .priority-LOW { color: #27ae60; }
+        .priority-MEDIUM { color: #f39c12; }
+        .priority-HIGH { color: #e67e22; }
+        .priority-CRITICAL { color: #e74c3c; font-weight: bold; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Bug Logging System</h1>
+        <div class="user-info">
+            <span>Welcome, <strong sec:authentication="name">User</strong></span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm" id="logoutButton">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header-row">
+            <h2>All Bugs</h2>
+            <a th:href="@{/bugs/new}" class="btn btn-primary" id="newBugButton">+ Report New Bug</a>
+        </div>
+
+        <div th:if="${success}" class="success-msg">
+            <span th:text="${success}">Success</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(bugs)}" class="empty-state">
+            <h3>No bugs reported yet</h3>
+            <p>Click "Report New Bug" to create your first bug report.</p>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(bugs)}" id="bugTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Reported By</th>
+                    <th>Assigned To</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="bug : ${bugs}">
+                    <td th:text="${bug.id}">1</td>
+                    <td><a th:href="@{/bugs/{id}(id=${bug.id})}" th:text="${bug.title}" class="bug-link">Bug Title</a></td>
+                    <td><span th:class="'priority-' + ${bug.priority}" th:text="${bug.priority.displayName}">Medium</span></td>
+                    <td><span th:class="'status-badge status-' + ${bug.status}" th:text="${bug.status.displayName}">New</span></td>
+                    <td th:text="${bug.reportedBy}">admin</td>
+                    <td th:text="${bug.assignedTo != null ? bug.assignedTo : 'Unassigned'}">Unassigned</td>
+                    <td th:text="${#temporals.format(bug.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                    <td><a th:href="@{/bugs/{id}(id=${bug.id})}" class="btn btn-primary btn-sm">View</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

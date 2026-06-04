@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Detail - Bug Logging System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .navbar { background: #2c3e50; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 20px; }
+        .container { max-width: 900px; margin: 20px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 25px; margin-bottom: 20px; }
+        .card h3 { margin-bottom: 15px; color: #2c3e50; }
+        .detail-row { display: flex; margin-bottom: 12px; }
+        .detail-label { font-weight: 600; color: #555; width: 150px; flex-shrink: 0; }
+        .detail-value { color: #333; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #4a90d9; color: white; }
+        .btn-primary:hover { background: #357abd; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-success:hover { background: #229954; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-warning:hover { background: #d68910; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: white; }
+        .status-NEW { background: #3498db; }
+        .status-ASSIGNED { background: #9b59b6; }
+        .status-IN_PROGRESS { background: #f39c12; }
+        .status-FIXED { background: #27ae60; }
+        .status-VERIFIED { background: #2ecc71; }
+        .status-CLOSED { background: #95a5a6; }
+        .status-REOPENED { background: #e74c3c; }
+        .priority-LOW { color: #27ae60; font-weight: 600; }
+        .priority-MEDIUM { color: #f39c12; font-weight: 600; }
+        .priority-HIGH { color: #e67e22; font-weight: 600; }
+        .priority-CRITICAL { color: #e74c3c; font-weight: bold; }
+        .success-msg { background: #d4edda; color: #155724; padding: 12px; border-radius: 4px; margin-bottom: 15px; }
+        .actions-section { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .form-inline { display: inline-flex; gap: 8px; align-items: center; }
+        .form-inline select, .form-inline input[type="text"] { padding: 6px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: inherit; min-height: 80px; resize: vertical; margin-bottom: 10px; }
+        .navbar .user-info { display: flex; align-items: center; gap: 15px; }
+        .navbar .user-info span { font-size: 14px; }
+        .back-link { display: inline-block; margin-bottom: 15px; color: #4a90d9; text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Bug Logging System</h1>
+        <div class="user-info">
+            <span>Welcome, <strong sec:authentication="name">User</strong></span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm" id="logoutButton">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <a th:href="@{/bugs}" class="back-link">&larr; Back to Bug List</a>
+
+        <div th:if="${success}" class="success-msg" id="successMessage">
+            <span th:text="${success}">Success</span>
+        </div>
+
+        <div class="card">
+            <h3 th:text="'Bug #' + ${bug.id} + ': ' + ${bug.title}">Bug Title</h3>
+
+            <div class="detail-row">
+                <span class="detail-label">Status:</span>
+                <span class="detail-value">
+                    <span th:class="'status-badge status-' + ${bug.status}" th:text="${bug.status.displayName}" id="bugStatus">New</span>
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Priority:</span>
+                <span th:class="'detail-value priority-' + ${bug.priority}" th:text="${bug.priority.displayName}">Medium</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Description:</span>
+                <span class="detail-value" th:text="${bug.description}">Description</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Reported By:</span>
+                <span class="detail-value" th:text="${bug.reportedBy}">admin</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Assigned To:</span>
+                <span class="detail-value" th:text="${bug.assignedTo != null ? bug.assignedTo : 'Unassigned'}" id="assignedTo">Unassigned</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Created:</span>
+                <span class="detail-value" th:text="${#temporals.format(bug.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Last Updated:</span>
+                <span class="detail-value" th:text="${#temporals.format(bug.updatedAt, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>
+            </div>
+            <div class="detail-row" th:if="${bug.resolution != null}">
+                <span class="detail-label">Resolution:</span>
+                <span class="detail-value" th:text="${bug.resolution}">Fixed</span>
+            </div>
+        </div>
+
+        <!-- Actions Card -->
+        <div class="card">
+            <h3>Actions</h3>
+
+            <!-- Change Status -->
+            <div style="margin-bottom: 15px;">
+                <strong>Change Status:</strong>
+                <form th:action="@{/bugs/{id}/status(id=${bug.id})}" method="post" class="form-inline" style="margin-top:8px;" id="statusForm">
+                    <select name="status" id="statusSelect">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"
+                                th:selected="${s == bug.status}">Status</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm" id="updateStatusBtn">Update Status</button>
+                </form>
+            </div>
+
+            <!-- Assign Bug -->
+            <div style="margin-bottom: 15px;">
+                <strong>Assign To:</strong>
+                <form th:action="@{/bugs/{id}/assign(id=${bug.id})}" method="post" class="form-inline" style="margin-top:8px;" id="assignForm">
+                    <input type="text" name="assignee" placeholder="Enter username" id="assigneeInput"
+                           th:value="${bug.assignedTo}" />
+                    <button type="submit" class="btn btn-warning btn-sm" id="assignBtn">Assign</button>
+                </form>
+            </div>
+
+            <!-- Resolve Bug -->
+            <div style="margin-bottom: 15px;">
+                <strong>Resolve Bug:</strong>
+                <form th:action="@{/bugs/{id}/resolve(id=${bug.id})}" method="post" style="margin-top:8px;" id="resolveForm">
+                    <textarea name="resolution" placeholder="Enter resolution notes..." id="resolutionInput"></textarea>
+                    <button type="submit" class="btn btn-success btn-sm" id="resolveBtn">Mark as Fixed</button>
+                </form>
+            </div>
+
+            <!-- Delete Bug -->
+            <div>
+                <form th:action="@{/bugs/{id}/delete(id=${bug.id})}" method="post"
+                      onsubmit="return confirm('Are you sure you want to delete this bug?');" id="deleteForm">
+                    <button type="submit" class="btn btn-danger btn-sm" id="deleteBtn">Delete Bug</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

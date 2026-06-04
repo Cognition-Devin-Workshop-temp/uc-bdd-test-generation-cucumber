@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Bug - Bug Logging System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .navbar { background: #2c3e50; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 20px; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: 600; }
+        input[type="text"], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; font-family: inherit; }
+        textarea { min-height: 120px; resize: vertical; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #4a90d9; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #4a90d9; color: white; }
+        .btn-primary:hover { background: #357abd; }
+        .btn-secondary { background: #95a5a6; color: white; }
+        .btn-secondary:hover { background: #7f8c8d; }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .error-text { color: #e74c3c; font-size: 12px; margin-top: 4px; }
+        .navbar .user-info { display: flex; align-items: center; gap: 15px; }
+        .navbar .user-info span { font-size: 14px; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Bug Logging System</h1>
+        <div class="user-info">
+            <span>Welcome, <strong sec:authentication="name">User</strong></span>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 style="margin-bottom: 20px;">Report New Bug</h2>
+        <div class="card">
+            <form th:action="@{/bugs/new}" th:object="${bug}" method="post" id="bugForm">
+                <div class="form-group">
+                    <label for="title">Bug Title</label>
+                    <input type="text" id="title" th:field="*{title}" required />
+                    <div th:if="${#fields.hasErrors('title')}" class="error-text" th:errors="*{title}">Error</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" th:field="*{description}" required></textarea>
+                    <div th:if="${#fields.hasErrors('description')}" class="error-text" th:errors="*{description}">Error</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">Priority</label>
+                    <select id="priority" th:field="*{priority}" required>
+                        <option value="">Select Priority</option>
+                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.displayName}">Priority</option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('priority')}" class="error-text" th:errors="*{priority}">Error</div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" id="submitBug">Submit Bug</button>
+                    <a th:href="@{/bugs}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
