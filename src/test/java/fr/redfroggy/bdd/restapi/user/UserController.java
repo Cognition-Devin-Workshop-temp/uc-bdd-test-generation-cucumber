@@ -11,9 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import wiremock.org.apache.commons.lang3.StringUtils;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.validation.Valid;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,13 +32,43 @@ public final class UserController {
     public static List<UserDTO> users = new ArrayList<>();
 
     @GetMapping("/users")
-    public List<UserDTO> getAll(@RequestParam(value = "name", required = false) String name) {
+    public List<UserDTO> getAll(@RequestParam(value = "name", required = false) String name,
+                                @RequestParam(required = false, defaultValue = "0") int page,
+                                @RequestParam(required = false, defaultValue = "10") int size,
+                                @RequestParam(required = false) String sort) {
+        List<UserDTO> result;
         if (StringUtils.isNotBlank(name)) {
-            return users.stream().filter(u -> u.getFirstName().toLowerCase().contains(name.toLowerCase())
+            result = users.stream().filter(u -> u.getFirstName().toLowerCase().contains(name.toLowerCase())
                     || u.getLastName().toLowerCase().contains(name.toLowerCase()))
                     .collect(Collectors.toList());
+        } else {
+            result = new ArrayList<>(users);
         }
-        return users;
+
+        if (StringUtils.isNotBlank(sort)) {
+            Comparator<UserDTO> comparator;
+            switch (sort) {
+                case "firstName":
+                    comparator = Comparator.comparing(UserDTO::getFirstName, Comparator.nullsLast(String::compareToIgnoreCase));
+                    break;
+                case "lastName":
+                    comparator = Comparator.comparing(UserDTO::getLastName, Comparator.nullsLast(String::compareToIgnoreCase));
+                    break;
+                case "age":
+                    comparator = Comparator.comparingInt(UserDTO::getAge);
+                    break;
+                default:
+                    comparator = null;
+                    break;
+            }
+            if (comparator != null) {
+                result.sort(comparator);
+            }
+        }
+
+        int start = Math.min(page * size, result.size());
+        int end = Math.min(start + size, result.size());
+        return result.subList(start, end);
     }
 
     @GetMapping("/users/{id}")
@@ -64,7 +96,7 @@ public final class UserController {
     }
 
     @PostMapping(value = "/users")
-    public ResponseEntity<UserDTO> addUser(@RequestBody  UserDTO user) {
+    public ResponseEntity<UserDTO> addUser(@Valid @RequestBody UserDTO user) {
 
         UserDTO currentUser = users.stream().filter(u -> u.getId()
                 .equals(user.getId())).findFirst()
@@ -75,7 +107,7 @@ public final class UserController {
                     .body(user);
         }
         return ResponseEntity.
-                badRequest()
+                status(409)
                 .build();
 
     }
