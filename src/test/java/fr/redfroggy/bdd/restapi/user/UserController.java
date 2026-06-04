@@ -50,16 +50,16 @@ public final class UserController {
         Comparator<UserDTO> comparator;
         switch (sort) {
             case "firstName":
-                comparator = Comparator.comparing(UserDTO::getFirstName, String.CASE_INSENSITIVE_ORDER);
+                comparator = Comparator.comparing(UserDTO::getFirstName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
                 break;
             case "lastName":
-                comparator = Comparator.comparing(UserDTO::getLastName, String.CASE_INSENSITIVE_ORDER);
+                comparator = Comparator.comparing(UserDTO::getLastName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
                 break;
             case "age":
                 comparator = Comparator.comparingInt(UserDTO::getAge);
                 break;
             default:
-                comparator = Comparator.comparing(UserDTO::getId);
+                comparator = Comparator.comparing(UserDTO::getId, Comparator.nullsLast(Comparator.naturalOrder()));
                 break;
         }
 
@@ -160,6 +160,7 @@ public final class UserController {
             u.setLastName(user.getLastName());
             u.setAge(user.getAge());
             u.setRelatedTo(user.getRelatedTo());
+            u.setEmail(user.getEmail());
         });
 
         return ResponseEntity.
