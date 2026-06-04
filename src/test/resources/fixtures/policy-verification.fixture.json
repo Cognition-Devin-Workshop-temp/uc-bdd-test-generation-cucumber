@@ -1,0 +1,7 @@
+{
+  "policyNumber": "POL-5001",
+  "holderName": "Jane Doe",
+  "active": true,
+  "coverageTypes": ["medical", "auto"],
+  "maxCoverage": 50000.00
+}

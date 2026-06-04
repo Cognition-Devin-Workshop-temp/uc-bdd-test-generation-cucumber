@@ -1,3 +1,7 @@
 marvel:
   api:
     host: http://localhost:8888
+claims:
+  policy:
+    api:
+      host: http://localhost:8888
