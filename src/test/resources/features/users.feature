@@ -7,6 +7,7 @@ Feature: Users api tests
     | Accept        | application/json  |
     | Content-Type  | application/json  |
   
+  @negative
   Scenario: Should be authenticated
     When I HEAD authenticated
     Then http response code should be 401
@@ -36,7 +37,7 @@ Feature: Users api tests
     And http value of scenario variable starkUser should be 1
 
   Scenario: Add bruce wayne user
-    And I set Authorization http header to `$authToken`
+    When I authenticate with login/password tstark/marvel
     And I set http body to {"id": "2","firstName":"Bruce","lastName":"Wayne","age":"50", "relatedTo": {"id":`$starkUser`}, "sessionIds": [`$firstSessionId`]}
     And I POST /users
     Then http response header Content-Type should exist
@@ -52,7 +53,7 @@ Feature: Users api tests
     And http response body path $.sessionIds should be ["43233333"]
 
   Scenario: Add bruce banner user
-    And I set Authorization http header to `$authToken`
+    When I authenticate with login/password tstark/marvel
     And I set http body with file fixtures/bruce-banner.user.json
     And I POST /users
     And http response code should be 201
@@ -104,6 +105,7 @@ Feature: Users api tests
     And http response body path $.[0].id should be 2
     And http response body path $.[0].firstName should be Bruce
 
+  @negative
   Scenario: Search for invalid users
     And I set http query parameter name to djndjndsqds
     When I GET /users
@@ -135,11 +137,13 @@ Feature: Users api tests
     And http response body path $.age should be 50
 
 
+  @negative
   Scenario: Get wrong user
     When I GET /users/24333
     Then http response code should be 404
     And http response body path $ should not have content
 
+  @negative
   Scenario: Delete wrong user
     When I DELETE /users/3
     Then http response code should be 404

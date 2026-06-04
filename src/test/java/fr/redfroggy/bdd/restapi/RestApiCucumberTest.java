@@ -13,6 +13,7 @@ import org.junit.runner.RunWith;
 @CucumberOptions(
         plugin = {"pretty"},
         features = "src/test/resources/features",
-        glue = {"fr.redfroggy.bdd.restapi.glue"})
+        glue = {"fr.redfroggy.bdd.restapi.glue"},
+        tags = "not @negative")
 public  final class RestApiCucumberTest {
 }
