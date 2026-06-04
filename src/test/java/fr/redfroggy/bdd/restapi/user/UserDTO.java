@@ -1,11 +1,15 @@
 package fr.redfroggy.bdd.restapi.user;
 
+import javax.validation.constraints.*;
 import java.util.List;
 
 public final class UserDTO extends PartialUserDTO {
 
+    @NotNull
     private String id;
 
+    @NotBlank
+    @Size(max = 100)
     private String firstName;
 
     private int age;
@@ -15,6 +19,9 @@ public final class UserDTO extends PartialUserDTO {
     private List<String> sessionIds;
 
     private UserDetailsDTO details;
+
+    @Email
+    private String email;
 
     public String getId() {
         return id;
@@ -62,5 +69,13 @@ public final class UserDTO extends PartialUserDTO {
 
     public void setDetails(UserDetailsDTO details) {
         this.details = details;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
