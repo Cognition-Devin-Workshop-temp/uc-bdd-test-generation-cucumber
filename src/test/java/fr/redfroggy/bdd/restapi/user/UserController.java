@@ -167,7 +167,7 @@ public final class UserController {
     }
 
     @PatchMapping(value = "/users/{id}")
-    public ResponseEntity<UserDTO> patchUser(@RequestBody PartialUserDTO user, @PathVariable String id) {
+    public ResponseEntity<UserDTO> patchUser(@Valid @RequestBody PartialUserDTO user, @PathVariable String id) {
 
         UserDTO currentUser = users.stream().filter(u -> u.getId()
                 .equals(id)).findFirst()
